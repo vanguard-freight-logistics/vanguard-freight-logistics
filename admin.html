@@ -878,7 +878,7 @@
                 </div>
                 <div class="grid-2">
                     <div class="form-group"><label><i class="fa-solid fa-location-dot" style="color: var(--primary);"></i> <span id="lblExpQuartier">Quartier :</span></label><input type="text" id="expediteurQuartier" placeholder="ex: Bonamoussadi"></div>
-                    <div class="form-group"><label><i class="fa-solid fa-flag" style="color: var(--primary);"></i> <span id="lblExpRepere">Repère du quartier :</span></label><input type="text" id="expediteurRepere" placeholder="ex: Carrefour Santa Lucia"></div>
+                    <div class="form-group"><label><i class="fa-solid fa-flag" style="color: var(--primary);"></i> <span id="lblExpRepere">Repère du quartier :</span></label><input type="text" id="expediteurRepere" placeholder="ex: Carrefour Santa Lucia"><div id="expediteurGeoStatus" style="font-size:12px;margin-top:6px;min-height:16px;"></div></div>
                 </div>
                 <div class="grid-2">
                     <div class="form-group"><label><i class="fa-solid fa-location-crosshairs" style="color: var(--primary);"></i> <span id="lblExpLat">Latitude de départ (ex: 4.0511) :</span></label><input type="text" id="startLat" placeholder="ex: 4.0511"></div>
@@ -901,7 +901,7 @@
                 </div>
                 <div class="grid-2">
                     <div class="form-group"><label><i class="fa-solid fa-location-dot" style="color: #10b981;"></i> <span id="lblClientQuartier">Quartier :</span></label><input type="text" id="clientQuartier" placeholder="ex: Bonamoussadi"></div>
-                    <div class="form-group"><label><i class="fa-solid fa-flag" style="color: #10b981;"></i> <span id="lblClientRepere">Repère du quartier :</span></label><input type="text" id="clientRepere" placeholder="ex: Carrefour Santa Lucia"></div>
+                    <div class="form-group"><label><i class="fa-solid fa-flag" style="color: #10b981;"></i> <span id="lblClientRepere">Repère du quartier :</span></label><input type="text" id="clientRepere" placeholder="ex: Carrefour Santa Lucia"><div id="clientGeoStatus" style="font-size:12px;margin-top:6px;min-height:16px;"></div></div>
                 </div>
                 <p id="addrHintTxt" style="font-size:0.8rem;color:var(--text-muted);margin:-4px 0 12px;">Pays pour lesquels il n'y a pas de rue ni de code postal : laisse-les vides et remplis le quartier et le repère. Au moins l'un des deux côtés est nécessaire.</p>
                 <div class="grid-2">
@@ -2911,5 +2911,48 @@
             return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
         }
     </script>
+
+<script>
+(function(){
+  var MAPBOX_TOKEN = ''; // facultatif : même token public Mapbox que dans suivi.html
+  function $(i){return document.getElementById(i)}
+  function val(i){var e=$(i);return e?String(e.value||'').trim():''}
+  async function get(url){var c=new AbortController(),t=setTimeout(function(){c.abort()},6000);try{var r=await fetch(url,{signal:c.signal});if(!r.ok)throw 0;return await r.json()}finally{clearTimeout(t)}}
+  var providers=[
+    async function(q){if(!MAPBOX_TOKEN)return null;var r=await get('https://api.mapbox.com/search/geocode/v6/forward?limit=1&q='+encodeURIComponent(q)+'&access_token='+encodeURIComponent(MAPBOX_TOKEN));var c=r.features&&r.features[0]&&r.features[0].geometry.coordinates;return c?{name:r.features[0].properties.full_address||r.features[0].properties.name||q}:null},
+    async function(q){var r=await get('https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?f=json&maxLocations=1&singleLine='+encodeURIComponent(q));var c=r.candidates&&r.candidates[0];return(c&&c.score>=80)?{name:c.address}:null},
+    async function(q){var r=await get('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q));return(r&&r.length)?{name:r[0].display_name}:null}
+  ];
+  async function find(q){for(var i=0;i<providers.length;i++){try{var r=await providers[i](q);if(r)return r}catch(e){}}return null}
+  function join(a){return a.filter(Boolean).join(', ')}
+  var tokens={};
+  async function check(pre){
+    var box=$(pre+'GeoStatus'); if(!box)return;
+    var my=(tokens[pre]=(tokens[pre]||0)+1);
+    var lat=pre==='expediteur'?'startLat':'endLat', lon=pre==='expediteur'?'startLon':'endLon';
+    var rep=val(pre+'Repere'),qua=val(pre+'Quartier'),vil=val(pre+'Ville'),pays=val(pre+'Pays');
+    if(val(lat)&&val(lon)){box.style.color='#15803d';box.textContent='✓ Coordonnées saisies à la main : elles seront utilisées.';return}
+    if(!rep&&!qua&&!vil){box.textContent='';return}
+    box.style.color='#64748b';box.textContent='Recherche du lieu…';
+    var levels=[];
+    if(rep)levels.push(['lieu',join([rep,qua,vil,pays])]);
+    if(qua)levels.push(['quartier',join([qua,vil,pays])]);
+    if(vil)levels.push(['ville',join([vil,pays])]);
+    for(var i=0;i<levels.length;i++){
+      var r=await find(levels[i][1]); if(my!==tokens[pre])return;
+      if(r){
+        if(levels[i][0]==='lieu'||(!rep&&levels[i][0]==='quartier')){box.style.color='#15803d';box.textContent='✓ Trouvé : '+r.name}
+        else{box.style.color='#b45309';box.textContent='⚠ Repère introuvable : le point sera placé au centre du '+levels[i][0]+' ('+r.name+'). Vérifie l\'orthographe ou ajoute les coordonnées.'}
+        return;
+      }
+    }
+    box.style.color='#b91c1c';box.textContent='⚠ Aucun lieu trouvé. Ajoute les coordonnées à la main.';
+  }
+  ['expediteur','client'].forEach(function(pre){
+    var t;['Repere','Quartier','Ville','Pays'].forEach(function(f){var e=$(pre+f);if(e)['input','change'].forEach(function(ev){e.addEventListener(ev,function(){clearTimeout(t);t=setTimeout(function(){check(pre)},900)})})});
+    ['startLat','startLon','endLat','endLon'].forEach(function(id){var e=$(id);if(e&&((pre==='expediteur')===/^start/.test(id)))e.addEventListener('input',function(){clearTimeout(t);t=setTimeout(function(){check(pre)},400)})});
+  });
+})();
+</script>
 </body>
 </html>

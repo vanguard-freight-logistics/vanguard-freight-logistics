@@ -3526,22 +3526,41 @@
             }
         }
 
+        // Clé Mapbox gratuite (facultative) : colle ici ton token public "pk...." pour une meilleure recherche des lieux
+        const VF_MAPBOX_TOKEN = '';
+
+        async function geoMapbox(q) {
+            if (!VF_MAPBOX_TOKEN) return null;
+            const r = await fetchJSON('https://api.mapbox.com/search/geocode/v6/forward?limit=1&q=' + encodeURIComponent(q) + '&access_token=' + encodeURIComponent(VF_MAPBOX_TOKEN), 6000);
+            const c = r && r.features && r.features[0] && r.features[0].geometry && r.features[0].geometry.coordinates;
+            return c ? [c[1], c[0]] : null;
+        }
+        async function geoEsri(q) {
+            const r = await fetchJSON('https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?f=json&maxLocations=1&singleLine=' + encodeURIComponent(q), 6000);
+            const c = r && r.candidates && r.candidates[0];
+            return (c && c.score >= 80 && c.location) ? [c.location.y, c.location.x] : null;
+        }
+        async function geoNominatim(q) {
+            const r = await fetchJSON('https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(q), 6000);
+            return (r && r.length) ? [parseFloat(r[0].lat), parseFloat(r[0].lon)] : null;
+        }
+
+        // Essaie chaque service dans l'ordre pour chaque requête ; garde le premier résultat valide
         async function geocodeAny(queries) {
             for (const q of queries) {
                 if (!q) continue;
-                const cacheKey = 'vf_geo_' + q.toLowerCase();
+                const cacheKey = 'vf_geo2_' + q.toLowerCase();
                 const cached = lsGet(cacheKey, null);
                 if (cached) {
                     try { const p = JSON.parse(cached); if (validPoint(p[0], p[1])) return p; } catch (e) {}
                 }
-                try {
-                    const res = await fetchJSON('https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(q), 6000);
-                    if (res && res.length) {
-                        const p = [parseFloat(res[0].lat), parseFloat(res[0].lon)];
-                        if (validPoint(p[0], p[1])) { lsSet(cacheKey, JSON.stringify(p)); return p; }
+                for (const fn of [geoMapbox, geoEsri, geoNominatim]) {
+                    try {
+                        const p = await fn(q);
+                        if (p && validPoint(p[0], p[1])) { lsSet(cacheKey, JSON.stringify(p)); return p; }
+                    } catch (e) {
+                        console.warn('Géocodage échoué :', q, e.message);
                     }
-                } catch (e) {
-                    console.warn('Géocodage échoué :', q, e.message);
                 }
             }
             return null;
@@ -4292,7 +4311,17 @@ function vt(k){if(k==='trans'&&movActive()){var M={EN:'On the move toward',FR:'E
 window.vfVt=vt;
 function T(id,k){var e=$(id);if(e)e.textContent=vt(k)}
 function H(id,h){var e=$(id);if(e)e.innerHTML=h}
-function ci(w){return (state.rawAddr&&state.rawAddr[w]&&state.rawAddr[w].ville)||''}
+function nz(x){return String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim()}
+function ci(w){
+ var r=state.rawAddr; if(!r) return '';
+ var me=r[w]||{}, ot=r[w==='vendor'?'client':'vendor']||{};
+ var v=(me.ville||'').trim(); if(!v) return '';
+ var samePays=nz(me.pays)&&nz(ot.pays)&&nz(me.pays)===nz(ot.pays);
+ var diffPays=nz(me.pays)&&nz(ot.pays)&&nz(me.pays)!==nz(ot.pays);
+ if(diffPays) return me.pays.trim()+', '+v;
+ if(nz(ot.ville)&&nz(ot.ville)===nz(v)){ return (me.quartier||'').trim()? v+', '+me.quartier.trim() : v; }
+ return v;
+}
 function dt(v){var t=parseSchedDate(v);return isFinite(t)?new Date(t).toLocaleDateString(LOCALES[currentLang]||'en-GB',{weekday:'short',day:'numeric',month:'short'}):'--'}
 function hr(v){var m=String(v||'').match(/[T ](\d{2}:\d{2})/);return m?m[1]:''}
 function remKm(){try{var d=state.data;if(!d)return null;if(state.stage>=3)return 0;var p=state._routePoints,tot=0;
