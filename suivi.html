@@ -4315,12 +4315,12 @@ function nz(x){return String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,
 function ci(w){
  var r=state.rawAddr; if(!r) return '';
  var me=r[w]||{}, ot=r[w==='vendor'?'client':'vendor']||{};
- var v=(me.ville||'').trim(); if(!v) return '';
- var samePays=nz(me.pays)&&nz(ot.pays)&&nz(me.pays)===nz(ot.pays);
+ var v=(me.ville||'').trim(), q=(me.quartier||'').trim();
+ if(!v) return q;
  var diffPays=nz(me.pays)&&nz(ot.pays)&&nz(me.pays)!==nz(ot.pays);
- if(diffPays) return me.pays.trim()+', '+v;
- if(nz(ot.ville)&&nz(ot.ville)===nz(v)){ return (me.quartier||'').trim()? v+', '+me.quartier.trim() : v; }
- return v;
+ if(diffPays) return me.pays.trim()+', '+v;                       // pays différents : pays + ville
+ if(nz(ot.ville)&&nz(ot.ville)===nz(v)) return q||v;               // même ville : quartier seulement
+ return q?(v+', '+q):v;                                            // même pays, villes différentes : ville + quartier
 }
 function dt(v){var t=parseSchedDate(v);return isFinite(t)?new Date(t).toLocaleDateString(LOCALES[currentLang]||'en-GB',{weekday:'short',day:'numeric',month:'short'}):'--'}
 function hr(v){var m=String(v||'').match(/[T ](\d{2}:\d{2})/);return m?m[1]:''}
