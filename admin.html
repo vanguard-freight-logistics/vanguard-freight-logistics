@@ -877,6 +877,10 @@
                     <div class="form-group"><label><i class="fa-solid fa-road" style="color: var(--primary);"></i> <span id="lblExpRue">Rue & Numéro :</span></label><input type="text" id="expediteurRue" placeholder="ex: 12 rue de la Paix"></div>
                 </div>
                 <div class="grid-2">
+                    <div class="form-group"><label><i class="fa-solid fa-location-dot" style="color: var(--primary);"></i> <span id="lblExpQuartier">Quartier :</span></label><input type="text" id="expediteurQuartier" placeholder="ex: Bonamoussadi"></div>
+                    <div class="form-group"><label><i class="fa-solid fa-flag" style="color: var(--primary);"></i> <span id="lblExpRepere">Repère du quartier :</span></label><input type="text" id="expediteurRepere" placeholder="ex: Carrefour Santa Lucia"></div>
+                </div>
+                <div class="grid-2">
                     <div class="form-group"><label><i class="fa-solid fa-location-crosshairs" style="color: var(--primary);"></i> <span id="lblExpLat">Latitude de départ (ex: 4.0511) :</span></label><input type="text" id="startLat" placeholder="ex: 4.0511"></div>
                     <div class="form-group"><label><i class="fa-solid fa-location-crosshairs" style="color: var(--primary);"></i> <span id="lblExpLon">Longitude de départ (ex: 9.7679) :</span></label><input type="text" id="startLon" placeholder="ex: 9.7679"></div>
                 </div>
@@ -893,8 +897,13 @@
                 <div class="grid-3">
                     <div class="form-group"><label><i class="fa-solid fa-city" style="color: #10b981;"></i> <span id="lblClientVille">Ville :</span></label><input type="text" id="clientVille" required placeholder="ex: Douala"></div>
                     <div class="form-group"><label><i class="fa-solid fa-map-pin" style="color: #10b981;"></i> <span id="lblClientCp">Code postal :</span></label><input type="text" id="clientCp" placeholder="ex: 00237"></div>
-                    <div class="form-group"><label><i class="fa-solid fa-road" style="color: #10b981;"></i> <span id="lblClientRue">Rue & Numéro :</span></label><input type="text" id="clientRue" required placeholder="ex: Boulevard Akwa"></div>
+                    <div class="form-group"><label><i class="fa-solid fa-road" style="color: #10b981;"></i> <span id="lblClientRue">Rue & Numéro :</span></label><input type="text" id="clientRue" placeholder="ex: Boulevard Akwa"></div>
                 </div>
+                <div class="grid-2">
+                    <div class="form-group"><label><i class="fa-solid fa-location-dot" style="color: #10b981;"></i> <span id="lblClientQuartier">Quartier :</span></label><input type="text" id="clientQuartier" placeholder="ex: Bonamoussadi"></div>
+                    <div class="form-group"><label><i class="fa-solid fa-flag" style="color: #10b981;"></i> <span id="lblClientRepere">Repère du quartier :</span></label><input type="text" id="clientRepere" placeholder="ex: Carrefour Santa Lucia"></div>
+                </div>
+                <p id="addrHintTxt" style="font-size:0.8rem;color:var(--text-muted);margin:-4px 0 12px;">Pays pour lesquels il n'y a pas de rue ni de code postal : laisse-les vides et remplis le quartier et le repère. Au moins l'un des deux côtés est nécessaire.</p>
                 <div class="grid-2">
                     <div class="form-group"><label><i class="fa-solid fa-location-crosshairs" style="color: #10b981;"></i> <span id="lblClientLat">Latitude d'arrivée (ex: 3.8480) :</span></label><input type="text" id="endLat" placeholder="ex: 3.8480"></div>
                     <div class="form-group"><label><i class="fa-solid fa-location-crosshairs" style="color: #10b981;"></i> <span id="lblClientLon">Longitude d'arrivée (ex: 11.5021) :</span></label><input type="text" id="endLon" placeholder="ex: 11.5021"></div>
@@ -1235,6 +1244,12 @@
             lblPays: ['Pays :', 'Country:', 'Land:', 'País:', 'Paese:', 'Kraj:', 'País:'],
             lblVille: ['Ville :', 'City:', 'Stadt:', 'Ciudad:', 'Città:', 'Miasto:', 'Cidade:'],
             lblCp: ['Code postal :', 'Postal code:', 'Postleitzahl:', 'Código postal:', 'CAP:', 'Kod pocztowy:', 'Código postal:'],
+            lblQuartier: ['Quartier :', 'District / neighborhood:', 'Stadtviertel:', 'Barrio:', 'Quartiere:', 'Dzielnica:', 'Bairro:'],
+            lblRepere: ['Repère du quartier :', 'Landmark in the area:', 'Orientierungspunkt:', 'Punto de referencia:', 'Punto di riferimento:', 'Punkt orientacyjny:', 'Ponto de referência:'],
+            phQuartier: ['Bonamoussadi', 'Bonamoussadi', 'Bonamoussadi', 'Bonamoussadi', 'Bonamoussadi', 'Bonamoussadi', 'Bonamoussadi'],
+            phRepere: ['Carrefour Santa Lucia', 'Santa Lucia junction', 'Kreuzung Santa Lucia', 'Cruce Santa Lucia', 'Incrocio Santa Lucia', 'Skrzyżowanie Santa Lucia', 'Cruzamento Santa Lucia'],
+            addrHint: ["Pays sans rue ni code postal : laisse-les vides et remplis le quartier et le repère. Au moins l'un des deux côtés est nécessaire.", 'Countries without streets or postal codes: leave them empty and fill in the district and landmark. At least one of the two is required.', 'Länder ohne Straße oder Postleitzahl: leer lassen und Stadtviertel und Orientierungspunkt ausfüllen. Mindestens eines von beiden ist nötig.', 'Países sin calle ni código postal: déjalos vacíos y rellena el barrio y el punto de referencia. Se necesita al menos uno de los dos.', 'Paesi senza via né CAP: lasciali vuoti e compila quartiere e punto di riferimento. Ne serve almeno uno.', 'Kraje bez ulic i kodów pocztowych: zostaw puste i wypełnij dzielnicę oraz punkt orientacyjny. Wymagane jest co najmniej jedno z dwóch.', 'Países sem rua nem código postal: deixe-os vazios e preencha o bairro e o ponto de referência. É necessário pelo menos um dos dois.'],
+            errAddr: ["Adresse du destinataire : remplis la rue, ou bien le quartier / repère.", 'Recipient address: fill in the street, or the district / landmark.', 'Empfängeradresse: Straße oder Stadtviertel / Orientierungspunkt ausfüllen.', 'Dirección del destinatario: rellena la calle, o bien el barrio / punto de referencia.', "Indirizzo del destinatario: compila la via, oppure il quartiere / punto di riferimento.", 'Adres odbiorcy: wypełnij ulicę albo dzielnicę / punkt orientacyjny.', 'Endereço do destinatário: preencha a rua, ou então o bairro / ponto de referência.'],
             lblRue: ['Rue & Numéro :', 'Street & number:', 'Straße & Hausnummer:', 'Calle y número:', 'Via e numero:', 'Ulica i numer:', 'Rua e número:'],
             lblLat: ['Latitude de départ (ex: 4.0511) :', 'Departure latitude (e.g. 4.0511):', 'Breitengrad Start (z. B. 4.0511):', 'Latitud de salida (p. ej. 4.0511):', 'Latitudine di partenza (es. 4.0511):', 'Szerokość startowa (np. 4.0511):', 'Latitude de partida (ex.: 4.0511):'],
             lblLon: ['Longitude de départ (ex: 9.7679) :', 'Departure longitude (e.g. 9.7679):', 'Längengrad Start (z. B. 9.7679):', 'Longitud de salida (p. ej. 9.7679):', 'Longitudine di partenza (es. 9.7679):', 'Długość startowa (np. 9.7679):', 'Longitude de partida (ex.: 9.7679):'],
@@ -1594,9 +1609,9 @@
             sec1Title: 'sec1', lblTracking: 'lblTrk', lblFreightName: 'lblFrt', lblGlobalStatus: 'lblGSts', lblCamionPos: 'lblCam',
             lblMovState: 'lblMov', lblTransitStep: 'lblTrn', lblDepDate: 'lblDep', lblArrDate: 'lblArr',
             sec2Title: 'sec2', lblExpName: 'lblNom', lblExpTel: 'lblTel', lblExpEmail: 'lblMail', lblExpPays: 'lblPays',
-            lblExpVille: 'lblVille', lblExpCp: 'lblCp', lblExpRue: 'lblRue', lblExpLat: 'lblLat', lblExpLon: 'lblLon',
+            lblExpVille: 'lblVille', lblExpCp: 'lblCp', lblExpRue: 'lblRue', lblExpQuartier: 'lblQuartier', lblExpRepere: 'lblRepere', addrHintTxt: 'addrHint', lblExpLat: 'lblLat', lblExpLon: 'lblLon',
             sec3Title: 'sec3', lblClientName: 'lblNom', lblClientTel: 'lblTel', lblClientEmail: 'lblMail', lblClientPays: 'lblPays',
-            lblClientVille: 'lblVille', lblClientCp: 'lblCp', lblClientRue: 'lblRue', lblClientLat: 'lblCLat', lblClientLon: 'lblCLon',
+            lblClientVille: 'lblVille', lblClientCp: 'lblCp', lblClientRue: 'lblRue', lblClientQuartier: 'lblQuartier', lblClientRepere: 'lblRepere', lblClientLat: 'lblCLat', lblClientLon: 'lblCLon',
             btnSaveText: 'btnSave', msgSectionTitle: 'msgTitle', purgeAllBtnTxt: 'purgeAll', backDashboardTxt: 'backDash',
             loadingChatsTxt: 'loadChats', delConvTxt: 'del', downloadImgTxt: 'downImg',
             qr1: 'qr1', qr2: 'qr2', qr3: 'qr3', qr4: 'qr4',
@@ -1610,9 +1625,9 @@
         };
         // placeholders de type "ex: ..." (clé i18n ou valeur brute)
         const PH_EXAMPLES = {
-            expediteurPays: 'cFrance', expediteurVille: 'cParis', expediteurCp: '75001', expediteurRue: 'phStreetEx',
+            expediteurPays: 'cFrance', expediteurVille: 'cParis', expediteurCp: '75001', expediteurRue: 'phStreetEx', expediteurQuartier: 'phQuartier', expediteurRepere: 'phRepere',
             startLat: '4.0511', startLon: '9.7679',
-            clientPays: 'cCameroun', clientVille: 'Douala', clientCp: '00237', clientRue: 'phStreetCl',
+            clientPays: 'cCameroun', clientVille: 'Douala', clientCp: '00237', clientRue: 'phStreetCl', clientQuartier: 'phQuartier', clientRepere: 'phRepere',
             endLat: '3.8480', endLon: '11.5021'
         };
         const TITLE_BINDINGS = [
@@ -2670,6 +2685,8 @@
             document.getElementById('expediteurVille').value = d.expediteurVille || '';
             document.getElementById('expediteurCp').value = d.expediteurCp || '';
             document.getElementById('expediteurRue').value = d.expediteurRue || '';
+            document.getElementById('expediteurQuartier').value = d.expediteurQuartier || '';
+            document.getElementById('expediteurRepere').value = d.expediteurRepere || '';
             document.getElementById('startLat').value = d.startLat || '';
             document.getElementById('startLon').value = d.startLon || '';
 
@@ -2680,6 +2697,8 @@
             document.getElementById('clientVille').value = d.clientVille || '';
             document.getElementById('clientCp').value = d.clientCp || '';
             document.getElementById('clientRue').value = d.clientRue || '';
+            document.getElementById('clientQuartier').value = d.clientQuartier || '';
+            document.getElementById('clientRepere').value = d.clientRepere || '';
             document.getElementById('endLat').value = d.endLat || '';
             document.getElementById('endLon').value = d.endLon || '';
             setColisPhotoFromData(d);
@@ -2707,6 +2726,8 @@
                 expediteurVille: document.getElementById('expediteurVille').value.trim(),
                 expediteurCp: document.getElementById('expediteurCp').value.trim(),
                 expediteurRue: document.getElementById('expediteurRue').value.trim(),
+                expediteurQuartier: document.getElementById('expediteurQuartier').value.trim(),
+                expediteurRepere: document.getElementById('expediteurRepere').value.trim(),
                 startLat: document.getElementById('startLat').value.trim(),
                 startLon: document.getElementById('startLon').value.trim(),
 
@@ -2717,9 +2738,17 @@
                 clientVille: document.getElementById('clientVille').value.trim(),
                 clientCp: document.getElementById('clientCp').value.trim(),
                 clientRue: document.getElementById('clientRue').value.trim(),
+                clientQuartier: document.getElementById('clientQuartier').value.trim(),
+                clientRepere: document.getElementById('clientRepere').value.trim(),
                 endLat: document.getElementById('endLat').value.trim(),
                 endLon: document.getElementById('endLon').value.trim()
             };
+
+            if (!formData.clientRue && !formData.clientQuartier && !formData.clientRepere) {
+                alert(t('errAddr'));
+                try { document.getElementById('clientQuartier').focus(); } catch (e) {}
+                return;
+            }
 
             const btn = document.getElementById('btnSaveSubmit');
             const icon = document.getElementById('saveBtnIcon');

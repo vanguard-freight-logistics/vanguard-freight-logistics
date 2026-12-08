@@ -3547,11 +3547,14 @@
             return null;
         }
 
-        function geocodeParty(rue, cp, ville, pays) {
-            const full = [rue, cp, ville, pays].filter(Boolean).join(', ');
+        function geocodeParty(rue, cp, ville, pays, quartier, repere) {
+            const full = (rue || cp) ? [rue, cp, ville, pays].filter(Boolean).join(', ') : '';
+            // pays sans rue ni code postal : on essaie le repère, puis le quartier, puis la ville
+            const byLandmark = repere ? [repere, quartier, ville, pays].filter(Boolean).join(', ') : '';
+            const byDistrict = quartier ? [quartier, ville, pays].filter(Boolean).join(', ') : '';
             const city = [ville, pays].filter(Boolean).join(', ');
             const list = [];
-            [full, city, pays].forEach(q => { if (q && !list.includes(q)) list.push(q); });
+            [full, byLandmark, byDistrict, city, pays].forEach(q => { if (q && !list.includes(q)) list.push(q); });
             return geocodeAny(list);
         }
 
@@ -3746,7 +3749,7 @@
             if (!state.rawAddr || !state.geo) return;
             const token = ++addrLocalizeToken;
             const lang = String(currentLang).toLowerCase();
-            const build = (raw, loc) => [raw.rue, raw.cp, (loc && loc.ville) || raw.ville, (loc && loc.pays) || raw.pays].filter(Boolean).join(', ');
+            const build = (raw, loc) => [raw.rue, raw.repere, raw.quartier, raw.cp, (loc && loc.ville) || raw.ville, (loc && loc.pays) || raw.pays].filter(Boolean).join(', ');
             const [lv, lc] = await Promise.all([localizedPlace(state.geo.start, lang), localizedPlace(state.geo.end, lang)]);
             if (token !== addrLocalizeToken) return;   // une autre langue a été choisie entre-temps
             state.vendorAddress = build(state.rawAddr.vendor, lv);
@@ -3788,11 +3791,13 @@
             const jobs = [];
             if (!start) jobs.push(geocodeParty(
                 pick(d, 'expediteurRue', 'expediteur_rue'), pick(d, 'expediteurCp', 'expediteur_code_postal'),
-                pick(d, 'expediteurVille', 'expediteur_ville'), pick(d, 'expediteurPays', 'expediteur_pays')
+                pick(d, 'expediteurVille', 'expediteur_ville'), pick(d, 'expediteurPays', 'expediteur_pays'),
+                pick(d, 'expediteurQuartier', 'expediteur_quartier'), pick(d, 'expediteurRepere', 'expediteur_repere')
             ).then(p => { start = p; }));
             if (!end) jobs.push(geocodeParty(
                 pick(d, 'clientRue', 'client_rue'), pick(d, 'clientCp', 'client_code_postal'),
-                pick(d, 'clientVille', 'client_ville'), pick(d, 'clientPays', 'client_pays')
+                pick(d, 'clientVille', 'client_ville'), pick(d, 'clientPays', 'client_pays'),
+                pick(d, 'clientQuartier', 'client_quartier'), pick(d, 'clientRepere', 'client_repere')
             ).then(p => { end = p; }));
             await Promise.all(jobs);
 
@@ -4067,7 +4072,7 @@
                 if (error || !row || !row.data) return;
                 const nd = row.data;
                 if (JSON.stringify(nd) === JSON.stringify(state.data)) return;
-                const geoKeys = ['startLat', 'startLon', 'endLat', 'endLon', 'expediteurRue', 'expediteurCp', 'expediteurVille', 'expediteurPays', 'clientRue', 'clientCp', 'clientVille', 'clientPays'];
+                const geoKeys = ['startLat', 'startLon', 'endLat', 'endLon', 'expediteurRue', 'expediteurCp', 'expediteurVille', 'expediteurPays', 'clientRue', 'clientCp', 'clientVille', 'clientPays', 'expediteurQuartier', 'expediteurRepere', 'clientQuartier', 'clientRepere'];
                 const geoChanged = geoKeys.some(k => String(nd[k] || '') !== String(state.data[k] || ''));
                 const chatOpen = $('chatModalOverlay').classList.contains('active');
                 if (geoChanged && !chatOpen) { location.reload(); return; }
@@ -4194,11 +4199,11 @@
             // Données
             state.data = data;
             state.rawAddr = {
-                vendor: { rue: pick(data, 'expediteurRue', 'expediteur_rue'), cp: pick(data, 'expediteurCp', 'expediteur_code_postal'), ville: pick(data, 'expediteurVille', 'expediteur_ville'), pays: pick(data, 'expediteurPays', 'expediteur_pays') },
-                client: { rue: pick(data, 'clientRue', 'client_rue'), cp: pick(data, 'clientCp', 'client_code_postal'), ville: pick(data, 'clientVille', 'client_ville'), pays: pick(data, 'clientPays', 'client_pays') }
+                vendor: { quartier: pick(data, 'expediteurQuartier', 'expediteur_quartier'), repere: pick(data, 'expediteurRepere', 'expediteur_repere'), rue: pick(data, 'expediteurRue', 'expediteur_rue'), cp: pick(data, 'expediteurCp', 'expediteur_code_postal'), ville: pick(data, 'expediteurVille', 'expediteur_ville'), pays: pick(data, 'expediteurPays', 'expediteur_pays') },
+                client: { quartier: pick(data, 'clientQuartier', 'client_quartier'), repere: pick(data, 'clientRepere', 'client_repere'), rue: pick(data, 'clientRue', 'client_rue'), cp: pick(data, 'clientCp', 'client_code_postal'), ville: pick(data, 'clientVille', 'client_ville'), pays: pick(data, 'clientPays', 'client_pays') }
             };
-            state.vendorAddress = [pick(data, 'expediteurRue', 'expediteur_rue'), pick(data, 'expediteurCp', 'expediteur_code_postal'), pick(data, 'expediteurVille', 'expediteur_ville'), pick(data, 'expediteurPays', 'expediteur_pays')].filter(Boolean).join(', ');
-            state.clientAddress = [pick(data, 'clientRue', 'client_rue'), pick(data, 'clientCp', 'client_code_postal'), pick(data, 'clientVille', 'client_ville'), pick(data, 'clientPays', 'client_pays')].filter(Boolean).join(', ');
+            state.vendorAddress = [pick(data, 'expediteurRue', 'expediteur_rue'), pick(data, 'expediteurRepere', 'expediteur_repere'), pick(data, 'expediteurQuartier', 'expediteur_quartier'), pick(data, 'expediteurCp', 'expediteur_code_postal'), pick(data, 'expediteurVille', 'expediteur_ville'), pick(data, 'expediteurPays', 'expediteur_pays')].filter(Boolean).join(', ');
+            state.clientAddress = [pick(data, 'clientRue', 'client_rue'), pick(data, 'clientRepere', 'client_repere'), pick(data, 'clientQuartier', 'client_quartier'), pick(data, 'clientCp', 'client_code_postal'), pick(data, 'clientVille', 'client_ville'), pick(data, 'clientPays', 'client_pays')].filter(Boolean).join(', ');
             state.statusCode = effectiveStatus(data);
             state.stage = stageFromStatus(state.statusCode, data.positionActuelle);
             renderDynamic();
