@@ -783,6 +783,20 @@
 .vf-prow{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--border-color);font-size:.82rem}
 .vf-prow i{width:18px;text-align:center;color:#2563eb}.vf-prow small{display:block;font-size:.62rem;color:var(--text-muted)}.vf-prow b{font-weight:700;word-break:break-all}
 .vf-pclose{position:absolute;top:12px;right:14px;border:0;background:none;color:var(--text-muted);font-size:1.1rem;cursor:pointer;width:34px;height:34px}
+
+.vf-alert{display:none;align-items:flex-start;gap:12px;padding:12px 14px;margin-bottom:12px;border-radius:16px;background:#fff1f2;border:1.5px solid #fda4af;color:#1f2937}
+.vf-alert.on{display:flex}
+.vf-alert-ic{flex:0 0 auto;width:34px;height:34px;border-radius:10px;background:#f43f5e;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.05rem;line-height:1}
+.vf-alert-t{font-size:.86rem;font-weight:800;line-height:1.25;color:#1f2937}
+.vf-alert-d{font-size:.74rem;line-height:1.45;margin-top:3px;color:#6b7280}
+:root[data-theme="dark"] .vf-alert{background:rgba(244,63,94,.12);border-color:rgba(244,63,94,.45)}
+:root[data-theme="dark"] .vf-alert-t{color:#fecdd3}
+:root[data-theme="dark"] .vf-alert-d{color:#cbd5e1}
+.vf-photo{width:100%;display:block;border-radius:12px;object-fit:cover;aspect-ratio:4/3;background:var(--border-color);cursor:zoom-in}
+.vf-photo-ov{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;padding:12px;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+.vf-photo-ov.on{display:flex}
+.vf-photo-ov img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;touch-action:none;transform-origin:center center;will-change:transform;-webkit-user-drag:none;pointer-events:none}
+.vf-photo-x{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:14px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:1.2rem;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2;backdrop-filter:blur(6px)}
 </style>
 </head>
 <body>
@@ -915,6 +929,7 @@
                 </div>
                 <div class="vf-zoom"><button type="button" onclick="map&&map.zoomIn()">+</button><button type="button" onclick="map&&map.zoomOut()">&minus;</button><button type="button" onclick="vfFit()"><i class="fa-solid fa-location-crosshairs"></i></button></div>
             </section>
+            <section class="vf-alert" id="vfAlert" role="status" aria-live="polite"><div class="vf-alert-ic">!</div><div><div class="vf-alert-t" id="vfAlertT"></div><div class="vf-alert-d" id="vfAlertD"></div></div></section>
             <section class="vf-card"><div class="vf-ct"><span id="vfProgT">Live Progress</span><span class="vf-up"><i class="vf-ld"></i><span id="vfUpd"></span></span></div>
                 <div class="vf-steps"><div class="vf-trk"><div class="vf-fill" id="stepFill"></div></div>
                     <div class="vf-step" id="step-1"><div class="vf-sc"><i class="fa-solid fa-box" data-icon="fa-solid fa-box"></i></div><span class="vf-sn" id="step1Text">Registered</span><small id="sd1"></small><small id="sp1"></small></div>
@@ -934,6 +949,7 @@
                     <div class="info-row"><i class="fa-solid fa-user"></i> <span id="display-client-name">--</span></div><div class="info-row"><i class="fa-solid fa-map-pin"></i> <span id="display-client-address">--</span></div><div class="info-row"><i class="fa-solid fa-phone"></i> <a id="display-client-phone" class="tel-link" href="#">--</a></div></div>
                 <div class="vf-pt"><div class="vf-ph"><i class="fa-solid fa-warehouse" style="color:#d97706"></i> <span id="lblShipper">Shipper</span></div>
                     <div class="info-row"><i class="fa-solid fa-signature"></i> <span id="display-vendor-name">--</span></div><div class="info-row"><i class="fa-solid fa-map-pin"></i> <span id="display-vendor-address">--</span></div><div class="info-row"><i class="fa-solid fa-phone"></i> <a id="display-vendor-phone" class="tel-link" href="#">--</a></div></div>
+                <div class="vf-pt" id="vfPhotoBlock" style="display:none"><div class="vf-ph"><i class="fa-solid fa-camera" style="color:#7c3aed"></i> <span id="vfPhotoT">Package photo</span></div><img id="vfColisPhoto" class="vf-photo" alt="" decoding="async" onclick="vfPhotoZoom(true)"></div>
             </section>
             <section class="vf-card"><div class="vf-ct"><span id="vfRecT">Recent Updates</span></div><div id="vfRec"></div></section>
             <footer class="site-footer" id="siteFooter"><div class="security-badge-footer" id="lblFooterSecurity"><i class="fa-solid fa-lock"></i> Secure and Monitored Freight — Vanguard Freight</div><div class="ft-brand-row"><i class="fa-solid fa-shield-halved"></i> <span class="ft-brand">Vanguard Freight &amp; Logistics</span></div><div class="ft-copy">&copy; <span id="ftYear">2026</span> Vanguard Freight &amp; Logistics. <span id="ftRights">All rights reserved.</span></div></footer>
@@ -957,6 +973,7 @@
         </div></div>
     </div>
 
+    <div class="vf-photo-ov" id="vfPhotoOv"><button type="button" class="vf-photo-x" id="vfPhotoX" aria-label="Fermer"><i class="fa-solid fa-xmark"></i></button><img id="vfPhotoBig" alt=""></div>
     <div class="whatsapp-notification" id="whatsappNotification">
         <i class="fa-solid fa-circle-check"></i>
         <div id="whatsappText">Tracking update: In transit</div>
@@ -2843,7 +2860,19 @@
 
         let currentLang = getInitialLanguage();
 
+        // Libellé « En déplacement » (même place que « En transit », texte plus simple)
+        const MOV_LABELS = { EN: 'On the move', FR: 'En déplacement', DE: 'Unterwegs', ES: 'En desplazamiento', IT: 'In spostamento', PL: 'W ruchu', PT: 'Em deslocamento', NL: 'In beweging', RU: 'В движении', ZH: '移动中', JA: '移動中', KO: '이동 중', HI: 'गतिमान', TR: 'Hareket halinde', VI: 'Đang di chuyển', ID: 'Sedang bergerak', SV: 'I rörelse', UK: 'У русі', RO: 'În deplasare', AR: 'قيد التنقل' };
+        function movActive() {
+            try {
+                const d = state && state.data;
+                if (!d) return false;
+                return /MOVEMENT|D[ÉE]PLACEMENT/i.test(String(d.statutGlobal || '') + ' ' + String(d.positionActuelle || ''));
+            } catch (e) { return false; }
+        }
         function tr(key, ...args) {
+            if ((key === 'step3' || key === 'simTransit' || key === 'statusTRANSIT') && movActive()) {
+                return MOV_LABELS[currentLang] || MOV_LABELS.EN;
+            }
             const dict = translations[currentLang] || translations.EN;
             let s = (dict[key] !== undefined) ? dict[key] : (translations.EN[key] !== undefined ? translations.EN[key] : key);
             args.forEach((a, i) => { s = s.split('{' + i + '}').join(a); });
@@ -3158,9 +3187,46 @@
             if (/DELIVER|LIVR|GELIEFERT|ZUGESTELLT|ENTREGA|CONSEGNAT|DOSTARCZ|DORĘCZ/.test(u)) return 'DELIVERED';
             if (/AWAITING|DEPARTURE|ATTENTE DE D|WARTET|ESPERA DE SAL|IN ATTESA DI P|OCZEKUJE/.test(u)) return 'AWAITING';
             if (/HOLD|PAUSE|ANGEHALTEN|EN ESPERA|IN SOSPESO|WSTRZYMAN|EN ATTENTE/.test(u)) return 'HOLD';
+            if (/POLICE|COMPLIANCE|CONFORMIT|SÛRET|SURET/.test(u)) return 'CUSTOMS';
             if (/CUSTOMS|DOUANE|ZOLL|ADUAN|DOGAN|CELN|ALFAND/.test(u)) return 'CUSTOMS';
+            if (/MOVEMENT|DÉPLACEMENT|DEPLACEMENT/.test(u)) return 'TRANSIT';
             if (/TRANSIT|TRANSITO|TRÁNSITO|TRÂNSITO/.test(u)) return 'TRANSIT';
             return 'REGISTERED';
+        }
+
+        // Type de contrôle en cours : 'CUSTOMS' (douane), 'POLICE' (police et sûreté), 'COMPLIANCE' (conformité) ou ''
+        function ctrlKindOf(g, p) {
+            const gu = String(g || '').toUpperCase(), pu = String(p || '').toUpperCase();
+            const CUS = /CUSTOMS|DOUANE|ZOLL|ADUAN|DOGAN|CELN|ALFAND/;
+            if (/POLICE/.test(gu)) return 'POLICE';
+            if (/COMPLIANCE|CONFORMIT/.test(gu)) return 'COMPLIANCE';
+            if (CUS.test(gu)) return 'CUSTOMS';
+            if (/POLICE|SECURITY/.test(pu)) return 'POLICE';
+            if (/COMPLIANCE/.test(pu)) return 'COMPLIANCE';
+            if (CUS.test(pu)) return 'CUSTOMS';
+            return '';
+        }
+        function ctrlKind(d) {
+            if (!d) return '';
+            if (state.statusCode === 'DELIVERED' || state.stage >= 3) return '';
+            return ctrlKindOf(d.statutGlobal, d.positionActuelle);
+        }
+        function ctrlVt(k, fallback) { try { return window.vfVt ? window.vfVt(k) : fallback; } catch (e) { return fallback; } }
+        // Nom complet du contrôle
+        function ctrlText(kind) {
+            if (kind === 'POLICE') return ctrlVt('ctP', 'Police and security check');
+            if (kind === 'COMPLIANCE') return ctrlVt('ctC', 'Technical and environmental compliance check');
+            return tr('statusCUSTOMS');
+        }
+        // Nom court (pastille de statut)
+        function ctrlBadgeText(kind) {
+            if (kind === 'POLICE') return ctrlVt('ctPb', 'Police check');
+            if (kind === 'COMPLIANCE') return ctrlVt('ctCb', 'Compliance check');
+            return tr('statusCUSTOMS');
+        }
+        function vehiclePopupText() {
+            const k = ctrlKind(state.data);
+            return (k && vehicleStatusKey !== 'simHold') ? ctrlText(k) : tr(vehicleStatusKey);
         }
 
         function stageFromStatus(code, step) {
@@ -3297,7 +3363,7 @@
             if (code === 'DELIVERED' || state.stage === 3) return fallback;
             if (d.etatMouvement === 'pause' || d.camionEtat === 'en_pause' || code === 'HOLD') return tr('etaPaused');
             const step = String(d.positionActuelle || '').toUpperCase();
-            if (code === 'CUSTOMS' || /CUSTOMS|DOUANE|ZOLL|ADUAN|DOGAN|CELN|ALFAND/.test(step)) return tr('statusCUSTOMS');
+            if (code === 'CUSTOMS' || /CUSTOMS|DOUANE|ZOLL|ADUAN|DOGAN|CELN|ALFAND|POLICE|COMPLIANCE/.test(step)) return ctrlText(ctrlKind(d));
             if (code !== 'TRANSIT' || !d.dateArrivee) return fallback;
             const end = parseSchedDate(d.dateArrivee);
             if (!isFinite(end)) return fallback;
@@ -3358,7 +3424,8 @@
                 if (state.data) setTxt('display-duree', etaText(state._staticDuree));
             }, 20000);
 
-            setTxt('badge-text', tr('status' + state.statusCode));
+            setTxt('step3Text', tr('step3'));
+            setTxt('badge-text', state.statusCode === 'CUSTOMS' ? ctrlBadgeText(ctrlKind(state.data)) : tr('status' + state.statusCode));
             const badge = $('display-status-badge');
             if (badge) {
                 if (state.statusCode === 'DELIVERED') badge.className = 'status-badge-container bg-delivered';
@@ -3528,6 +3595,19 @@
             };
         }
 
+        // Moment où l'attente a commencé (d'après l'historique de l'admin) : le camion s'arrête à cet instant
+        function holdSince(d) {
+            const h = (d && Array.isArray(d.historique)) ? d.historique : [];
+            let t = null;
+            for (let i = h.length - 1; i >= 0; i--) {
+                const e = h[i] || {};
+                const isHold = e.etatMouvement === 'pause' || normalizeStatus(e.statutGlobal) === 'HOLD' || ctrlKindOf(e.statutGlobal, e.positionActuelle) !== '';
+                if (!isHold) break;
+                t = e.t;
+            }
+            return (typeof t === 'number' && isFinite(t)) ? t : null;
+        }
+
         function computeProgress(d) {
             const code = state.statusCode;
             let progress = 0;
@@ -3540,7 +3620,7 @@
             if (hasManual) {
                 progress = parseFloat(posRaw) / 100;
             } else {
-                const now = Date.now();
+                const now = ((paused || ctrlKind(d)) ? holdSince(d) : null) || Date.now();
                 const startT = d.dateDepart ? parseSchedDate(d.dateDepart) : now;
                 const endT = d.dateArrivee ? parseSchedDate(d.dateArrivee) : (startT + 86400000);
                 if (isFinite(startT) && isFinite(endT) && endT > startT) {
@@ -3598,7 +3678,7 @@
 
             if (currentVehicleMarker) { map.removeLayer(currentVehicleMarker); currentVehicleMarker = null; }
             currentVehicleMarker = L.marker(pt, { icon }).addTo(map);
-            currentVehicleMarker.bindPopup('<b>' + escapeHtml(tr(vehicleStatusKey)) + '</b>', { autoPan: false });
+            currentVehicleMarker.bindPopup('<b>' + escapeHtml(vehiclePopupText()) + '</b>', { autoPan: false });
         }
 
         function partyPopup(titleKey, name, address, point) {
@@ -3614,7 +3694,7 @@
             try {
                 if (startMarker) startMarker.setPopupContent(partyPopup('popupFrom', pick(d, 'expediteurNom', 'vendeurNom'), state.vendorAddress, state.geo.start));
                 if (endMarker) endMarker.setPopupContent(partyPopup('popupTo', pick(d, 'clientNom'), state.clientAddress, state.geo.end));
-                if (currentVehicleMarker) currentVehicleMarker.setPopupContent('<b>' + escapeHtml(tr(vehicleStatusKey)) + '</b>');
+                if (currentVehicleMarker) currentVehicleMarker.setPopupContent('<b>' + escapeHtml(vehiclePopupText()) + '</b>');
             } catch (e) {}
         }
 
@@ -4161,10 +4241,24 @@ regd|Parcel registered|Colis enregistré|Paquete registrado|Pacco registrato|Prz
 depd|Departed|Départ effectué|Salida realizada|Partito|Wysłano|Abgefahren
 trans|In transit toward|En transit vers|En tránsito hacia|In transito verso|W drodze do|Unterwegs nach
 delvd|Delivered|Livré|Entregado|Consegnato|Dostarczono|Zugestellt
+photo|Package photo|Photo du colis|Foto del paquete|Foto del pacco|Zdjęcie przesyłki|Foto des Pakets
+alHT|Issue detected on your shipment|Problème détecté sur votre envoi|Problema detectado en su envío|Problema rilevato sulla spedizione|Wykryto problem z przesyłką|Problem bei Ihrer Sendung erkannt
+alHD|Your shipment is on hold. The estimated arrival will be confirmed once the issue is resolved. Our team is following the case.|Votre envoi est en attente. L'arrivée estimée sera confirmée une fois le problème réglé. Nos équipes suivent le dossier.|Su envío está en espera. La llegada estimada se confirmará cuando se resuelva el problema. Nuestro equipo sigue el caso.|La spedizione è in attesa. L'arrivo stimato sarà confermato una volta risolto il problema. Il nostro team segue la pratica.|Przesyłka jest wstrzymana. Szacowany czas przybycia zostanie potwierdzony po rozwiązaniu problemu. Nasz zespół prowadzi sprawę.|Ihre Sendung ist angehalten. Die voraussichtliche Ankunft wird bestätigt, sobald das Problem gelöst ist. Unser Team betreut den Vorgang.
+alCT|Customs check in progress|Contrôle douanier en cours|Control aduanero en curso|Controllo doganale in corso|Kontrola celna w toku|Zollkontrolle läuft
+alCD|Your shipment is being held for customs. The estimated arrival will be confirmed once the check is complete. Our team is following the case.|Votre envoi est retenu en douane. L'arrivée estimée sera confirmée une fois le contrôle terminé. Nos équipes suivent le dossier.|Su envío está retenido en aduana. La llegada estimada se confirmará al finalizar el control. Nuestro equipo sigue el caso.|La spedizione è trattenuta in dogana. L'arrivo stimato sarà confermato al termine del controllo. Il nostro team segue la pratica.|Przesyłka jest zatrzymana w urzędzie celnym. Szacowany czas przybycia zostanie potwierdzony po zakończeniu kontroli. Nasz zespół prowadzi sprawę.|Ihre Sendung wird vom Zoll zurückgehalten. Die voraussichtliche Ankunft wird nach Abschluss der Kontrolle bestätigt. Unser Team betreut den Vorgang.
+ctP|Police and security check|Contrôle de police et de sûreté|Control policial y de seguridad|Controllo di polizia e sicurezza|Kontrola policyjna i bezpieczeństwa|Polizei- und Sicherheitskontrolle
+ctC|Technical and environmental compliance check|Contrôle de conformité technique et environnementale|Control de conformidad técnica y medioambiental|Controllo di conformità tecnica e ambientale|Kontrola zgodności technicznej i środowiskowej|Technische und Umwelt-Konformitätsprüfung
+ctPb|Police check|Contrôle police|Control policial|Controllo polizia|Kontrola policji|Polizeikontrolle
+ctCb|Compliance check|Contrôle conformité|Control conformidad|Controllo conformità|Kontrola zgodności|Konformitätsprüfung
+alPT|Police and security check in progress|Contrôle de police et de sûreté en cours|Control policial y de seguridad en curso|Controllo di polizia e sicurezza in corso|Kontrola policyjna i bezpieczeństwa w toku|Polizei- und Sicherheitskontrolle läuft
+alPD|Your shipment is undergoing a police and security check. The estimated arrival will be confirmed once the check is complete. Our team is following the case.|Votre envoi fait l'objet d'un contrôle de police et de sûreté. L'arrivée estimée sera confirmée une fois le contrôle terminé. Nos équipes suivent le dossier.|Su envío está siendo sometido a un control policial y de seguridad. La llegada estimada se confirmará al finalizar el control. Nuestro equipo sigue el caso.|La spedizione è sottoposta a un controllo di polizia e sicurezza. L'arrivo stimato sarà confermato al termine del controllo. Il nostro team segue la pratica.|Przesyłka podlega kontroli policyjnej i bezpieczeństwa. Szacowany czas przybycia zostanie potwierdzony po zakończeniu kontroli. Nasz zespół prowadzi sprawę.|Ihre Sendung unterliegt einer Polizei- und Sicherheitskontrolle. Die voraussichtliche Ankunft wird nach Abschluss der Kontrolle bestätigt. Unser Team betreut den Vorgang.
+alKT|Technical and environmental compliance check in progress|Contrôle de conformité technique et environnementale en cours|Control de conformidad técnica y medioambiental en curso|Controllo di conformità tecnica e ambientale in corso|Kontrola zgodności technicznej i środowiskowej w toku|Technische und Umwelt-Konformitätsprüfung läuft
+alKD|Your shipment is undergoing a technical and environmental compliance check. The estimated arrival will be confirmed once the check is complete. Our team is following the case.|Votre envoi fait l'objet d'un contrôle de conformité technique et environnementale. L'arrivée estimée sera confirmée une fois le contrôle terminé. Nos équipes suivent le dossier.|Su envío está siendo sometido a un control de conformidad técnica y medioambiental. La llegada estimada se confirmará al finalizar el control. Nuestro equipo sigue el caso.|La spedizione è sottoposta a un controllo di conformità tecnica e ambientale. L'arrivo stimato sarà confermato al termine del controllo. Il nostro team segue la pratica.|Przesyłka podlega kontroli zgodności technicznej i środowiskowej. Szacowany czas przybycia zostanie potwierdzony po zakończeniu kontroli. Nasz zespół prowadzi sprawę.|Ihre Sendung unterliegt einer technischen und umweltbezogenen Konformitätsprüfung. Die voraussichtliche Ankunft wird nach Abschluss der Prüfung bestätigt. Unser Team betreut den Vorgang.
 alT|Live Alerts|Alertes en direct|Alertas en directo|Avvisi live|Alerty na żywo|Live-Alarme
 alD|Get a notification at every status change.|Recevez une notification à chaque changement de statut.|Recibe una notificación en cada cambio de estado.|Ricevi una notifica a ogni cambio di stato.|Otrzymuj powiadomienie przy każdej zmianie statusu.|Erhalten Sie bei jeder Statusänderung eine Benachrichtigung.`.split('\n').map(function(r){return r.split('|')});
 var LI={EN:1,FR:2,ES:3,IT:4,PL:5,DE:6};
-function vt(k){var r=R.find(function(x){return x[0]===k});if(!r)return k;return r[LI[currentLang]||1]||r[1]}
+function vt(k){if(k==='trans'&&movActive()){var M={EN:'On the move toward',FR:'En déplacement vers',ES:'En desplazamiento hacia',IT:'In spostamento verso',PL:'W ruchu do',DE:'Unterwegs nach'};return M[currentLang]||M.EN}var r=R.find(function(x){return x[0]===k});if(!r)return k;return r[LI[currentLang]||1]||r[1]}
+window.vfVt=vt;
 function T(id,k){var e=$(id);if(e)e.textContent=vt(k)}
 function H(id,h){var e=$(id);if(e)e.innerHTML=h}
 function ci(w){return (state.rawAddr&&state.rawAddr[w]&&state.rawAddr[w].ville)||''}
@@ -4185,26 +4279,32 @@ window.vfExtra=function(){
   if(u&&hh){var x=new Date(hh),q=function(n){return ('0'+n).slice(-2)},iso=x.getFullYear()+'-'+q(x.getMonth()+1)+'-'+q(x.getDate())+'T'+q(x.getHours())+':'+q(x.getMinutes());u.textContent=vt('upd')+' '+dt(iso)+' '+q(x.getHours())+':'+q(x.getMinutes());w.style.display=''}
   else if(w)w.style.display='none'}catch(e){}
  if(!d)return;
- var a=ci('vendor'),b=ci('client'),code=state.statusCode,hold=(d.etatMouvement==='pause'||d.camionEtat==='en_pause'||code==='HOLD'),cus=code==='CUSTOMS',warn=hold||cus;
+ var a=ci('vendor'),b=ci('client'),code=state.statusCode,hold=(d.etatMouvement==='pause'||d.camionEtat==='en_pause'||code==='HOLD'),ck=ctrlKind(d),cus=(ck!==''),warn=hold||cus;
  var av=$('vfAv');if(av)av.textContent=((pick(d,'clientNom')||'C').trim().split(/\s+/).map(function(w){return w[0]}).slice(0,2).join('')||'C').toUpperCase();
  setTxt('vfFrom',a||'--');setTxt('vfTo',b||'--');setTxt('vfEtaDate',dt(d.dateArrivee));setTxt('vfEtaHour',hr(d.dateArrivee));
  setTxt('vfBigDate',dt(d.dateArrivee));setTxt('vfBigHour',hr(d.dateArrivee));setTxt('vfDest',b||'--');
  var k=remKm();setTxt('vfDist',k===null?'--':k.toLocaleString(LOCALES[currentLang]||'en-GB')+' km');
- var s=$('vfStat');if(s){s.textContent=hold?vt('paused'):cus?vt('customs'):code==='DELIVERED'?vt('delvd'):vt('ok');s.className='vf-ok'+(warn?' w':'');if(warn)s.innerHTML='<i class="fa-solid fa-triangle-exclamation"></i>'+escapeHtml(s.textContent)}
+ var s=$('vfStat');if(s){s.textContent=hold?vt('paused'):cus?(ck==='CUSTOMS'?vt('customs'):ctrlBadgeText(ck)):code==='DELIVERED'?vt('delvd'):vt('ok');s.className='vf-ok'+(warn?' w':'');if(warn)s.innerHTML='<i class="fa-solid fa-triangle-exclamation"></i>'+escapeHtml(s.textContent)}
 
  setTxt('sd1',dt(d.dateDepart));setTxt('sp1',a);setTxt('sd2',state.stage>=1?dt(d.dateDepart):'--');setTxt('sp2',state.stage>=1?hr(d.dateDepart):'');
+ try{var stp=String(d.positionActuelle||''),done=(code==='DELIVERED'||state.stage>=3),kind=done?'':(hold?'HOLD':ck),AK={HOLD:['alHT','alHD'],CUSTOMS:['alCT','alCD'],POLICE:['alPT','alPD'],COMPLIANCE:['alKT','alKD']}[kind]||['alCT','alCD'];
+  var al=$('vfAlert');if(al){if(kind){setTxt('vfAlertT',vt(AK[0]));setTxt('vfAlertD',vt(AK[1]));al.classList.add('on')}else al.classList.remove('on')}
+  if(kind){['vfEtaDate','vfBigDate','sd3','display-date-arrivee'].forEach(function(i){setTxt(i,'...')});['vfEtaHour','vfBigHour'].forEach(function(i){setTxt(i,'')})}
+  T('vfPhotoT','photo');var pu=String(d.photoColis||''),pb=$('vfPhotoBlock'),pi=$('vfColisPhoto');
+  if(pb&&pi){if(/^https:\/\/[a-z0-9-]+\.supabase\.co\/storage\/v1\/object\/public\/[^\s"'<>]+$/i.test(pu)){if(pi.getAttribute('data-src')!==pu){pi.setAttribute('data-src',pu);pi.src=pu}pb.style.display=''}else{pb.style.display='none'}}
+ }catch(e){console.warn(e)}
  setTxt('sd3',dt(d.dateArrivee));setTxt('sp3',b);setTxt('sd4',state.stage>=3?dt(d.dateArrivee):vt('pending'));setTxt('sp4',b);
  H('vfFac',fr('fa-solid fa-route','#dcfce7','#16a34a',vt('route'),(a||'--')+' → '+(b||'--'),hold?vt('paused'):vt('ok'),hold)+
-  fr('fa-solid fa-shield-halved','#fef3c7','#d97706',vt('customs'),cus?vt('incust'):vt('clear'),cus?vt('incust'):vt('ok'),cus)+
+  fr('fa-solid fa-shield-halved','#fef3c7','#d97706',(ck==='POLICE'||ck==='COMPLIANCE'?ctrlText(ck):vt('customs')),cus?vt('incust'):vt('clear'),cus?vt('incust'):vt('ok'),cus)+
   fr('fa-regular fa-clock','#ede9fe','#7c3aed',vt('deliv'),etaText(state._staticDuree||'--'),hold?vt('paused'):vt('ok'),hold));
- var key=hold?'HOLD':code,pos=String(d.positionActuelle||''),sig=key+'|'+pos,lk='vf_log_'+(state.code||''),log=[];
+ var key=hold?'HOLD':((ck==='POLICE'||ck==='COMPLIANCE')?'CTRL_'+ck:code),pos=String(d.positionActuelle||''),sig=key+'|'+pos,lk='vf_log_'+(state.code||''),log=[];
  try{log=JSON.parse(localStorage.getItem(lk)||'[]')}catch(e){log=[]}
  if(state.code&&!(Array.isArray(d.historique)&&d.historique.length)&&(!log.length||log[log.length-1].sig!==sig)){log.push({sig:sig,k:key,pos:pos,t:Date.now(),place:b||''});log=log.slice(-30);try{localStorage.setItem(lk,JSON.stringify(log))}catch(e){}}
  function ts(t){var x=new Date(t),p=function(n){return ('0'+n).slice(-2)};var iso=x.getFullYear()+'-'+p(x.getMonth()+1)+'-'+p(x.getDate())+'T'+p(x.getHours())+':'+p(x.getMinutes());return dt(iso)+' '+p(x.getHours())+':'+p(x.getMinutes())}
- var T0={HOLD:vt('paused'),CUSTOMS:vt('customs')+' · '+vt('incust'),TRANSIT:vt('trans')+' '+b,DELIVERED:vt('delvd'),AWAITING:vt('depd'),REGISTERED:vt('regd')};
+ var T0={HOLD:vt('paused'),CUSTOMS:vt('customs')+' · '+vt('incust'),CTRL_POLICE:vt('ctP')+' · '+vt('incust'),CTRL_COMPLIANCE:vt('ctC')+' · '+vt('incust'),TRANSIT:vt('trans')+' '+b,DELIVERED:vt('delvd'),AWAITING:vt('depd'),REGISTERED:vt('regd')};
  var ev=[],seen={};
  var H0=Array.isArray(d.historique)&&d.historique.length?d.historique:null;
- if(H0){log=[];H0.forEach(function(h){var st=normalizeStatus(h.statutGlobal),k=h.etatMouvement==='pause'?'HOLD':st,p=({'Package registered':vt('regd'),'In transit':vt('trans')+' '+b,'Customs clearance in progress':vt('customs')+' · '+vt('incust'),'Delivered':vt('delvd')})[h.positionActuelle]||h.positionActuelle||'';log.push({k:k,pos:p,t:h.t,place:b||'',sig:k+'|'+(h.positionActuelle||'')})})}
+ if(H0){log=[];H0.forEach(function(h){var st=normalizeStatus(h.statutGlobal),k=h.etatMouvement==='pause'?'HOLD':st,ckh=ctrlKindOf(h.statutGlobal,h.positionActuelle),p=({'Package registered':vt('regd'),'In transit':vt('trans')+' '+b,'Customs clearance in progress':vt('customs')+' · '+vt('incust'),'Police and security check in progress':vt('ctP')+' · '+vt('incust'),'Technical and environmental compliance check in progress':vt('ctC')+' · '+vt('incust'),'Delivered':vt('delvd')})[h.positionActuelle]||h.positionActuelle||'';if(k!=='HOLD'&&(ckh==='POLICE'||ckh==='COMPLIANCE'))k='CTRL_'+ckh;log.push({k:k,pos:p,t:h.t,place:b||'',sig:k+'|'+(h.positionActuelle||'')})})}
  for(var i=log.length-1;i>=0&&ev.length<3;i--){var L=log[i];var prevK=i>0?log[i-1].k:null;var title=(prevK===L.k&&L.pos)?L.pos:(T0[L.k]||L.k);seen[L.k]=1;ev.push([title,ts(L.t),L.place||(a+' → '+b)])}
  var base=[];
  if(state.stage>=3&&!seen.DELIVERED)base.push([vt('delvd'),dt(d.dateArrivee)+' '+hr(d.dateArrivee),b]);
@@ -4237,6 +4337,90 @@ wrap.addEventListener('mousedown',function(e){down('m',e)},true);
 document.addEventListener('mouseup',function(){up('m')},true);
 wrap.addEventListener('wheel',function(e){if(onMap(e)){hide();later()}},{passive:true});
 try{if(typeof map!=='undefined'&&map&&map.on){map.on('dragstart',hide);map.on('dragend zoomend',function(){if(!Object.keys(ids).length)later()})}}catch(e){}
+})();
+(function(){
+var ov=$('vfPhotoOv'),big=$('vfPhotoBig'),xb=$('vfPhotoX');
+var sc=1,tx=0,ty=0,isOpen=false,pts={},g=null,lastTap=0,moved=false,downOnBg=false;
+function cnt(){return Object.keys(pts).length}
+function clamp(){
+ if(sc<=1){sc=1;tx=0;ty=0;return}
+ if(sc>6)sc=6;
+ var mx=Math.max(0,(big.offsetWidth*sc-ov.clientWidth)/2),my=Math.max(0,(big.offsetHeight*sc-ov.clientHeight)/2);
+ tx=Math.max(-mx,Math.min(mx,tx));ty=Math.max(-my,Math.min(my,ty));
+}
+function apply(){clamp();big.style.transform='translate('+tx+'px,'+ty+'px) scale('+sc+')'}
+function center(){var r=ov.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}}
+function snap(){
+ var k=Object.keys(pts),a=pts[k[0]],b=pts[k[1]];
+ if(k.length>=2){g={mode:'pinch',d:Math.hypot(a.x-b.x,a.y-b.y)||1,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,sc:sc,tx:tx,ty:ty}}
+ else if(k.length===1){g={mode:'pan',x:a.x,y:a.y,tx:tx,ty:ty}}
+ else g=null;
+}
+function show(){ov.classList.add('on');isOpen=true;sc=1;tx=0;ty=0;pts={};g=null;apply()}
+function hide(){ov.classList.remove('on');isOpen=false;pts={};g=null;sc=1;tx=0;ty=0;big.style.transform=''}
+ov.addEventListener('pointerdown',function(e){
+ if(e.target===xb||xb.contains(e.target))return;
+ try{ov.setPointerCapture(e.pointerId)}catch(_){}
+ pts[e.pointerId]={x:e.clientX,y:e.clientY};
+ if(cnt()===1){moved=false;var r=big.getBoundingClientRect();downOnBg=!(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)}else{moved=true}
+ snap();e.preventDefault();
+});
+ov.addEventListener('pointermove',function(e){
+ if(!pts[e.pointerId])return;
+ pts[e.pointerId]={x:e.clientX,y:e.clientY};
+ if(!g)return;
+ if(g.mode==='pinch'&&cnt()>=2){
+  var k=Object.keys(pts),a=pts[k[0]],b=pts[k[1]];
+  var d=Math.hypot(a.x-b.x,a.y-b.y)||1,mx=(a.x+b.x)/2,my=(a.y+b.y)/2,c=center();
+  var ns=Math.max(1,Math.min(6,g.sc*d/g.d));
+  var px=(g.mx-c.x-g.tx)/g.sc,py=(g.my-c.y-g.ty)/g.sc;
+  sc=ns;tx=mx-c.x-px*ns;ty=my-c.y-py*ns;moved=true;apply();
+ }else if(g.mode==='pan'&&cnt()===1){
+  var dx=e.clientX-g.x,dy=e.clientY-g.y;
+  if(Math.abs(dx)+Math.abs(dy)>6)moved=true;
+  if(sc>1){tx=g.tx+dx;ty=g.ty+dy;apply()}
+ }
+ e.preventDefault();
+});
+function up(e){
+ if(!pts[e.pointerId])return;
+ var wasSingle=(cnt()===1);
+ delete pts[e.pointerId];
+ if(wasSingle&&!moved){
+  var onImg=!downOnBg;
+  var now=Date.now();
+  if(onImg&&now-lastTap<300){ // double tap : zoom / dézoom
+   var c=center();
+   if(sc>1){sc=1;tx=0;ty=0}else{var ns=2.5,px=(e.clientX-c.x-tx)/sc,py=(e.clientY-c.y-ty)/sc;sc=ns;tx=e.clientX-c.x-px*ns;ty=e.clientY-c.y-py*ns}
+   apply();lastTap=0;
+  }else{
+   lastTap=now;
+   if(downOnBg){vfPhotoZoom(false)} // tap en dehors de la photo = fermer
+  }
+ }
+ snap();
+}
+ov.addEventListener('pointerup',up);
+ov.addEventListener('pointercancel',function(e){delete pts[e.pointerId];snap()});
+ov.addEventListener('wheel',function(e){ // zoom à la molette (ordinateur)
+ e.preventDefault();var c=center(),ns=Math.max(1,Math.min(6,sc*(e.deltaY<0?1.15:1/1.15)));
+ var px=(e.clientX-c.x-tx)/sc,py=(e.clientY-c.y-ty)/sc;sc=ns;tx=e.clientX-c.x-px*ns;ty=e.clientY-c.y-py*ns;apply();
+},{passive:false});
+xb.addEventListener('click',function(e){e.stopPropagation();vfPhotoZoom(false)});
+// Bouton retour du téléphone : ferme d'abord la photo (sans quitter la page)
+window.addEventListener('popstate',function(){if(isOpen)hide()});
+window.vfPhotoZoom=function(o){
+ var im=$('vfColisPhoto');if(!ov)return;
+ if(o){
+  if(!(im&&im.src)||isOpen)return;
+  big.src=im.src;show();
+  try{history.pushState({vfPhoto:1},'')}catch(_){}
+ }else{
+  if(!isOpen)return;
+  var st=null;try{st=history.state}catch(_){}
+  if(st&&st.vfPhoto){history.back()}else{hide()}
+ }
+};
 })();
 window.vfProfile=function(o){var ov=$('vfProfOv');if(!ov)return;if(o){var d=state.data||{},L=({fr:['Téléphone','Non renseigné','Client · Colis '],en:['Phone','Not provided','Client · Parcel '],es:['Teléfono','No indicado','Cliente · Paquete ']})[currentLang]||['Phone','Not provided','Client · Parcel '];
  var nm=pick(d,'clientNom')||'--',ph=pick(d,'clientTel')||L[1],ml=pick(d,'clientEmail','emailClient','clientMail','email')||L[1];

@@ -807,7 +807,10 @@
                             <option value="REGISTERED">ENREGISTRÉ</option>
                             <option value="AWAITING DEPARTURE">EN ATTENTE DE DÉPART</option>
                             <option value="IN TRANSIT">EN TRANSIT</option>
+                            <option value="IN MOVEMENT">EN DÉPLACEMENT</option>
                             <option value="CUSTOMS CONTROL">CONTRÔLE DOUANIER</option>
+                            <option value="POLICE CHECK">CONTRÔLE POLICE ET SÛRETÉ</option>
+                            <option value="COMPLIANCE CHECK">CONTRÔLE CONFORMITÉ TECHNIQUE ET ENVIRONNEMENTALE</option>
                             <option value="DELIVERED">LIVRÉ</option>
                             <option value="ON HOLD">EN ATTENTE</option>
                         </select>
@@ -838,7 +841,10 @@
                         <select id="positionActuelle">
                             <option value="Package registered">1. Colis enregistré</option>
                             <option value="In transit">2. En transit</option>
+                            <option value="In movement">2. En déplacement</option>
                             <option value="Customs clearance in progress">3. Contrôle douanier</option>
+                            <option value="Police and security check in progress">Contrôle de police et de sûreté</option>
+                            <option value="Technical and environmental compliance check in progress">Contrôle de conformité technique et environnementale</option>
                             <option value="Arrived at sorting center">4. Arrivé au centre de tri</option>
                             <option value="Delivered">5. Livré</option>
                         </select>
@@ -892,6 +898,16 @@
                 <div class="grid-2">
                     <div class="form-group"><label><i class="fa-solid fa-location-crosshairs" style="color: #10b981;"></i> <span id="lblClientLat">Latitude d'arrivée (ex: 3.8480) :</span></label><input type="text" id="endLat" placeholder="ex: 3.8480"></div>
                     <div class="form-group"><label><i class="fa-solid fa-location-crosshairs" style="color: #10b981;"></i> <span id="lblClientLon">Longitude d'arrivée (ex: 11.5021) :</span></label><input type="text" id="endLon" placeholder="ex: 11.5021"></div>
+                </div>
+
+                <div class="sheet-section-title"><i class="fa-solid fa-camera"></i> <span id="sec4Title">4. Photo du colis</span></div>
+                <div class="form-group">
+                    <label><i class="fa-solid fa-image" style="color: var(--primary);"></i> <span id="lblColisPhoto">Photo du colis (affichée dans le suivi) :</span></label>
+                    <input type="file" id="colisPhotoInput" accept="image/*">
+                    <div id="colisPhotoWrap" style="display:none; margin-top:10px;">
+                        <img id="colisPhotoPreview" alt="" style="width:100%; max-height:260px; object-fit:cover; border-radius:12px; display:block;">
+                        <button type="button" onclick="removeColisPhoto()" style="margin-top:8px; padding:8px 14px; border-radius:10px; border:1px solid #ef4444; background:transparent; color:#ef4444; font-weight:700; cursor:pointer;"><i class="fa-solid fa-trash"></i> <span id="colisPhotoRemoveTxt">Retirer la photo</span></button>
+                    </div>
                 </div>
 
                 <button type="submit" id="btnSaveSubmit">
@@ -1207,6 +1223,12 @@
 
             sec2: ['2. Vendeur / Expéditeur & Point de Départ GPS', '2. Seller / Sender & GPS Departure Point', '2. Verkäufer / Absender & GPS-Startpunkt', '2. Vendedor / Remitente y punto de salida GPS', '2. Venditore / Mittente e punto di partenza GPS', '2. Sprzedawca / Nadawca i punkt startowy GPS', '2. Vendedor / Remetente e ponto de partida GPS'],
             sec3: ["3. Destinataire (Client) & Point d'Arrivée GPS", '3. Recipient (Customer) & GPS Arrival Point', '3. Empfänger (Kunde) & GPS-Zielpunkt', '3. Destinatario (cliente) y punto de llegada GPS', '3. Destinatario (cliente) e punto di arrivo GPS', '3. Odbiorca (klient) i punkt docelowy GPS', '3. Destinatário (cliente) e ponto de chegada GPS'],
+            sec4: ['4. Photo du colis', '4. Package photo', '4. Paketfoto', '4. Foto del paquete', '4. Foto del pacco', '4. Zdjęcie przesyłki', '4. Foto do pacote'],
+            lblPhoto: ['Photo du colis (affichée dans le suivi) :', 'Package photo (shown in tracking):', 'Paketfoto (im Tracking sichtbar):', 'Foto del paquete (visible en el seguimiento):', 'Foto del pacco (visibile nel tracking):', 'Zdjęcie przesyłki (widoczne w śledzeniu):', 'Foto do pacote (visível no rastreio):'],
+            photoRemove: ['Retirer la photo', 'Remove photo', 'Foto entfernen', 'Quitar foto', 'Rimuovi foto', 'Usuń zdjęcie', 'Remover foto'],
+            photoUploading: ['Envoi de la photo du colis...', 'Uploading package photo...', 'Paketfoto wird hochgeladen...', 'Subiendo foto del paquete...', 'Caricamento foto del pacco...', 'Przesyłanie zdjęcia przesyłki...', 'Enviando foto do pacote...'],
+            photoErr: ['Erreur photo du colis : {0}', 'Package photo error: {0}', 'Fehler beim Paketfoto: {0}', 'Error en la foto del paquete: {0}', 'Errore foto del pacco: {0}', 'Błąd zdjęcia przesyłki: {0}', 'Erro na foto do pacote: {0}'],
+            photoBad: ['Fichier image non valide.', 'Invalid image file.', 'Ungültige Bilddatei.', 'Archivo de imagen no válido.', 'File immagine non valido.', 'Nieprawidłowy plik obrazu.', 'Arquivo de imagem inválido.'],
             lblNom: ['Nom complet :', 'Full name:', 'Vollständiger Name:', 'Nombre completo:', 'Nome completo:', 'Imię i nazwisko:', 'Nome completo:'],
             lblTel: ['Numéro de téléphone :', 'Phone number:', 'Telefonnummer:', 'Número de teléfono:', 'Numero di telefono:', 'Numer telefonu:', 'Número de telefone:'],
             lblMail: ['Adresse email :', 'Email address:', 'E-Mail-Adresse:', 'Correo electrónico:', 'Indirizzo email:', 'Adres e-mail:', 'Endereço de e-mail:'],
@@ -1226,7 +1248,10 @@
 
             'st_REGISTERED': ['ENREGISTRÉ', 'REGISTERED', 'REGISTRIERT', 'REGISTRADO', 'REGISTRATO', 'ZAREJESTROWANA', 'REGISTRADO'],
             'st_AWAITING DEPARTURE': ['EN ATTENTE DE DÉPART', 'AWAITING DEPARTURE', 'WARTET AUF ABFAHRT', 'A LA ESPERA DE SALIDA', 'IN ATTESA DI PARTENZA', 'OCZEKUJE NA WYJAZD', 'AGUARDANDO PARTIDA'],
+            'st_IN MOVEMENT': ['EN DÉPLACEMENT', 'ON THE MOVE', 'UNTERWEGS', 'EN DESPLAZAMIENTO', 'IN SPOSTAMENTO', 'W RUCHU', 'EM DESLOCAMENTO'],
             'st_IN TRANSIT': ['EN TRANSIT', 'IN TRANSIT', 'IM TRANSIT', 'EN TRÁNSITO', 'IN TRANSITO', 'W TRANZYCIE', 'EM TRÂNSITO'],
+            'st_POLICE CHECK': ['CONTRÔLE POLICE ET SÛRETÉ', 'POLICE AND SECURITY CHECK', 'POLIZEI- UND SICHERHEITSKONTROLLE', 'CONTROL POLICIAL Y DE SEGURIDAD', 'CONTROLLO DI POLIZIA E SICUREZZA', 'KONTROLA POLICYJNA I BEZPIECZEŃSTWA', 'CONTROLE POLICIAL E DE SEGURANÇA'],
+            'st_COMPLIANCE CHECK': ['CONTRÔLE CONFORMITÉ TECHNIQUE ET ENVIRONNEMENTALE', 'TECHNICAL AND ENVIRONMENTAL COMPLIANCE CHECK', 'TECHNISCHE UND UMWELT-KONFORMITÄTSPRÜFUNG', 'CONTROL DE CONFORMIDAD TÉCNICA Y MEDIOAMBIENTAL', 'CONTROLLO DI CONFORMITÀ TECNICA E AMBIENTALE', 'KONTROLA ZGODNOŚCI TECHNICZNEJ I ŚRODOWISKOWEJ', 'CONTROLE DE CONFORMIDADE TÉCNICA E AMBIENTAL'],
             'st_CUSTOMS CONTROL': ['CONTRÔLE DOUANIER', 'CUSTOMS CONTROL', 'ZOLLKONTROLLE', 'CONTROL ADUANERO', 'CONTROLLO DOGANALE', 'KONTROLA CELNA', 'CONTROLE ALFANDEGÁRIO'],
             'st_DELIVERED': ['LIVRÉ', 'DELIVERED', 'ZUGESTELLT', 'ENTREGADO', 'CONSEGNATO', 'DORĘCZONO', 'ENTREGUE'],
             'st_ON HOLD': ['EN ATTENTE', 'ON HOLD', 'ANGEHALTEN', 'EN ESPERA', 'IN SOSPESO', 'WSTRZYMANA', 'EM ESPERA'],
@@ -1240,7 +1265,10 @@
             mov_normal: ['Mouvement normal', 'Normal movement', 'Normale Bewegung', 'Movimiento normal', 'Movimento normale', 'Normalny ruch', 'Movimento normal'],
             mov_pause: ['Bloqué en attente (panne / problème)', 'Blocked on hold (breakdown / problem)', 'Blockiert (Panne / Problem)', 'Bloqueado en espera (avería / problema)', 'Bloccato in attesa (guasto / problema)', 'Zablokowany (awaria / problem)', 'Bloqueado em espera (avaria / problema)'],
             step1: ['1. Colis enregistré', '1. Package registered', '1. Paket registriert', '1. Paquete registrado', '1. Pacco registrato', '1. Przesyłka zarejestrowana', '1. Pacote registrado'],
+            step2b: ['2. En déplacement', '2. On the move', '2. Unterwegs', '2. En desplazamiento', '2. In spostamento', '2. W ruchu', '2. Em deslocamento'],
             step2: ['2. En transit', '2. In transit', '2. Im Transit', '2. En tránsito', '2. In transito', '2. W tranzycie', '2. Em trânsito'],
+            step3p: ['Contrôle de police et de sûreté', 'Police and security check', 'Polizei- und Sicherheitskontrolle', 'Control policial y de seguridad', 'Controllo di polizia e sicurezza', 'Kontrola policyjna i bezpieczeństwa', 'Controle policial e de segurança'],
+            step3c: ['Contrôle de conformité technique et environnementale', 'Technical and environmental compliance check', 'Technische und Umwelt-Konformitätsprüfung', 'Control de conformidad técnica y medioambiental', 'Controllo di conformità tecnica e ambientale', 'Kontrola zgodności technicznej i środowiskowej', 'Controle de conformidade técnica e ambiental'],
             step3: ['3. Contrôle douanier', '3. Customs clearance', '3. Zollabfertigung', '3. Control aduanero', '3. Controllo doganale', '3. Odprawa celna', '3. Controle alfandegário'],
             step4: ['4. Arrivé au centre de tri', '4. Arrived at sorting center', '4. Im Sortierzentrum angekommen', '4. Llegado al centro de clasificación', '4. Arrivato al centro di smistamento', '4. Dotarło do centrum sortowania', '4. Chegou ao centro de triagem'],
             step5: ['5. Livré', '5. Delivered', '5. Zugestellt', '5. Entregado', '5. Consegnato', '5. Doręczono', '5. Entregue'],
@@ -1575,6 +1603,7 @@
             customConfirmCancelBtn: 'cancel', customConfirmTitle: 'confirmTitle', customConfirmMessage: 'confirmMsg'
         };
         Object.assign(TXT_BINDINGS, { hideConvTxt: 'selHide', clearHistTxt: 'clearHist', delConvTxt: 'delClient' });
+        Object.assign(TXT_BINDINGS, { sec4Title: 'sec4', lblColisPhoto: 'lblPhoto', colisPhotoRemoveTxt: 'photoRemove' });
         const PH_BINDINGS = {
             adminPasswordInput: 'loginPh', searchInput: 'searchPh', colisNom: 'phColis', expediteurNom: 'phExpNom',
             clientNom: 'phClientNom', adminReplyInput: 'writePh', langSearchInput: 'langFilter'
@@ -1596,10 +1625,10 @@
             ['#btnPhoto', 'tipPhoto'], ['#btnSend', 'tipSend'], ['#btnChatBack', 'tipBack'], ['#btnDelConv', 'delClientTitle'], ['#btnClearHist', 'clearHistTitle']
         ];
         const OPTION_BINDINGS = {
-            statutGlobal: { 'REGISTERED': 'st_REGISTERED', 'AWAITING DEPARTURE': 'st_AWAITING DEPARTURE', 'IN TRANSIT': 'st_IN TRANSIT', 'CUSTOMS CONTROL': 'st_CUSTOMS CONTROL', 'DELIVERED': 'st_DELIVERED', 'ON HOLD': 'st_ON HOLD' },
+            statutGlobal: { 'REGISTERED': 'st_REGISTERED', 'AWAITING DEPARTURE': 'st_AWAITING DEPARTURE', 'IN TRANSIT': 'st_IN TRANSIT', 'IN MOVEMENT': 'st_IN MOVEMENT', 'CUSTOMS CONTROL': 'st_CUSTOMS CONTROL', 'POLICE CHECK': 'st_POLICE CHECK', 'COMPLIANCE CHECK': 'st_COMPLIANCE CHECK', 'DELIVERED': 'st_DELIVERED', 'ON HOLD': 'st_ON HOLD' },
             positionCamion: { 'auto': 'pos_auto', '0': 'pos_0', '25': 'pos_25', '50': 'pos_50', '75': 'pos_75', '100': 'pos_100' },
             etatMouvement: { 'normal': 'mov_normal', 'pause': 'mov_pause' },
-            positionActuelle: { 'Package registered': 'step1', 'In transit': 'step2', 'Customs clearance in progress': 'step3', 'Arrived at sorting center': 'step4', 'Delivered': 'step5' }
+            positionActuelle: { 'Package registered': 'step1', 'In transit': 'step2', 'In movement': 'step2b', 'Customs clearance in progress': 'step3', 'Police and security check in progress': 'step3p', 'Technical and environmental compliance check in progress': 'step3c', 'Arrived at sorting center': 'step4', 'Delivered': 'step5' }
         };
 
         function setText(el, txt) {
@@ -1623,11 +1652,11 @@
         function effStatutGlobal(d) {
             const base = d.statutGlobal || 'REGISTERED';
             if (d.etatMouvement === 'pause' || d.camionEtat === 'en_pause') return base;
-            if (!['REGISTERED', 'AWAITING DEPARTURE', 'IN TRANSIT'].includes(base)) return base;
+            if (!['REGISTERED', 'AWAITING DEPARTURE', 'IN TRANSIT', 'IN MOVEMENT'].includes(base)) return base;
             const now = Date.now();
             const dep = parseSchedDate(d.dateDepart), arr = parseSchedDate(d.dateArrivee);
-            if (isFinite(arr) && now >= arr && (base === 'IN TRANSIT' || (isFinite(dep) && now >= dep))) return 'DELIVERED';
-            if (isFinite(dep) && now >= dep) return 'IN TRANSIT';
+            if (isFinite(arr) && now >= arr && (base === 'IN TRANSIT' || base === 'IN MOVEMENT' || (isFinite(dep) && now >= dep))) return 'DELIVERED';
+            if (isFinite(dep) && now >= dep) return base === 'IN MOVEMENT' ? 'IN MOVEMENT' : 'IN TRANSIT';
             return base;
         }
 
@@ -2529,6 +2558,98 @@
             }
         }
 
+        // ===== Photo du colis (affichée dans le suivi, sous expéditeur / destinataire) =====
+        var PHOTO_BUCKET = 'chat-images';   // bucket existant (public) : aucun réglage Supabase à faire
+        var PHOTO_FOLDER = 'colis';
+        var colisPhoto = { url: '', path: '', blob: null, blobUrl: '', removed: false };
+
+        function colisPhotoShow(src) {
+            var wrap = document.getElementById('colisPhotoWrap');
+            var img = document.getElementById('colisPhotoPreview');
+            if (!wrap || !img) return;
+            if (src) { img.src = src; wrap.style.display = 'block'; }
+            else { img.removeAttribute('src'); wrap.style.display = 'none'; }
+        }
+        function resetColisPhoto() {
+            if (colisPhoto && colisPhoto.blobUrl) { try { URL.revokeObjectURL(colisPhoto.blobUrl); } catch (e) {} }
+            colisPhoto = { url: '', path: '', blob: null, blobUrl: '', removed: false };
+            var inp = document.getElementById('colisPhotoInput');
+            if (inp) inp.value = '';
+            colisPhotoShow('');
+        }
+        function setColisPhotoFromData(d) {
+            resetColisPhoto();
+            if (d && d.photoColis) {
+                colisPhoto.url = d.photoColis;
+                colisPhoto.path = d.photoColisPath || '';
+                colisPhotoShow(d.photoColis);
+            }
+        }
+        function removeColisPhoto() {
+            if (colisPhoto.blobUrl) { try { URL.revokeObjectURL(colisPhoto.blobUrl); } catch (e) {} }
+            colisPhoto.blob = null;
+            colisPhoto.blobUrl = '';
+            colisPhoto.removed = !!(colisPhoto.url || colisPhoto.path);
+            var inp = document.getElementById('colisPhotoInput');
+            if (inp) inp.value = '';
+            colisPhotoShow('');
+        }
+        // Redimensionne (1600 px max) et recompresse en JPEG : belle qualité, fichier léger
+        function compressColisPhoto(file) {
+            return new Promise(function (resolve, reject) {
+                var url = URL.createObjectURL(file);
+                var img = new Image();
+                img.onload = function () {
+                    try {
+                        var MAX = 1600, w = img.naturalWidth, h = img.naturalHeight;
+                        var r = Math.min(1, MAX / Math.max(w, h));
+                        var cw = Math.max(1, Math.round(w * r)), ch = Math.max(1, Math.round(h * r));
+                        var c = document.createElement('canvas');
+                        c.width = cw; c.height = ch;
+                        var ctx = c.getContext('2d');
+                        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cw, ch);
+                        ctx.imageSmoothingQuality = 'high';
+                        ctx.drawImage(img, 0, 0, cw, ch);
+                        URL.revokeObjectURL(url);
+                        c.toBlob(function (b) { b ? resolve(b) : reject(new Error('compress')); }, 'image/jpeg', 0.86);
+                    } catch (e) { URL.revokeObjectURL(url); reject(e); }
+                };
+                img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('decode')); };
+                img.src = url;
+            });
+        }
+        async function onColisPhotoPicked(input) {
+            var f = input.files && input.files[0];
+            if (!f) return;
+            if (!/^image\//.test(f.type)) { alert(t('photoBad')); input.value = ''; return; }
+            try {
+                var blob = await compressColisPhoto(f);
+                if (colisPhoto.blobUrl) { try { URL.revokeObjectURL(colisPhoto.blobUrl); } catch (e) {} }
+                colisPhoto.blob = blob;
+                colisPhoto.blobUrl = URL.createObjectURL(blob);
+                colisPhoto.removed = false;
+                colisPhotoShow(colisPhoto.blobUrl);
+            } catch (e) { alert(t('photoBad')); input.value = ''; }
+        }
+        document.addEventListener('change', function (e) {
+            if (e.target && e.target.id === 'colisPhotoInput') onColisPhotoPicked(e.target);
+        });
+        // Envoie la nouvelle photo si besoin. L'ancienne n'est supprimée qu'après l'enregistrement réussi.
+        async function resolveColisPhoto(trackingId) {
+            var st = supabaseClient.storage.from(PHOTO_BUCKET);
+            var oldPath = colisPhoto.path || '';
+            if (colisPhoto.blob) {
+                var safe = String(trackingId).replace(/[^A-Za-z0-9_-]/g, '_');
+                var path = PHOTO_FOLDER + '/' + safe + '_' + Date.now() + '.jpg';
+                var up = await st.upload(path, colisPhoto.blob, { contentType: 'image/jpeg', cacheControl: '31536000', upsert: false });
+                if (up.error) throw up.error;
+                var pub = supabaseClient.storage.from(PHOTO_BUCKET).getPublicUrl(path);
+                return { url: pub.data.publicUrl, path: path, toDelete: oldPath, uploaded: path };
+            }
+            if (colisPhoto.removed) return { url: '', path: '', toDelete: oldPath, uploaded: '' };
+            return { url: colisPhoto.url || '', path: oldPath, toDelete: '', uploaded: '' };
+        }
+
         function loadColisForEdit(trackingId) {
             let d = allColisCache[trackingId];
             if (!d) return;
@@ -2561,6 +2682,7 @@
             document.getElementById('clientRue').value = d.clientRue || '';
             document.getElementById('endLat').value = d.endLat || '';
             document.getElementById('endLon').value = d.endLon || '';
+            setColisPhotoFromData(d);
 
             window.scrollTo({ top: document.getElementById('adminForm').offsetTop - 20, behavior: 'smooth' });
             showToast(t('formLoaded'));
@@ -2606,6 +2728,21 @@
             icon.className = "spinner-icon";
             txt.textContent = t('saving');
 
+            // Photo du colis
+            let photoRes = { url: '', path: '', toDelete: '', uploaded: '' };
+            try {
+                if (colisPhoto.blob) showToast(t('photoUploading'));
+                photoRes = await resolveColisPhoto(trackingId);
+            } catch (e) {
+                btn.disabled = false;
+                icon.className = "fa-solid fa-floppy-disk";
+                txt.textContent = t('btnSave');
+                alert(t('photoErr', (e && e.message) || String(e)));
+                return;
+            }
+            formData.photoColis = photoRes.url;
+            formData.photoColisPath = photoRes.path;
+
             // Historique des mises à jour (affiché côté client dans « Dernières mises à jour »)
             try {
                 let prev = null;
@@ -2638,8 +2775,10 @@
             txt.textContent = t('btnSave');
 
             if (error) {
+                if (photoRes.uploaded) { try { await supabaseClient.storage.from(PHOTO_BUCKET).remove([photoRes.uploaded]); } catch (e) {} }
                 alert(t('errSave', error.message));
             } else {
+                if (photoRes.toDelete) { try { await supabaseClient.storage.from(PHOTO_BUCKET).remove([photoRes.toDelete]); } catch (e) {} }
                 showToast(t('saveOk'));
                 renderColisTable();
                 resetForm(true);
@@ -2658,6 +2797,7 @@
                     if (error) {
                         alert(t('errDelete', error.message));
                     } else {
+                        try { const pp = (allColisCache[trackingId] || {}).photoColisPath; if (pp) await supabaseClient.storage.from(PHOTO_BUCKET).remove([pp]); } catch (e) {}
                         // Nettoyage : conversation du colis + photos associées
                         const chatId = trackingId + '@client.vanguard';
                         const imgsC = await supabaseClient.from('messages').select('image_url').not('image_url', 'is', null).eq('client_email', chatId);
@@ -2672,6 +2812,7 @@
 
         function resetForm(silent) {
             document.getElementById('adminForm').reset();
+            resetColisPhoto();
             document.getElementById('trackingId').value = genTrackingId();
             if (silent !== true) showToast(t('formReset'));
         }
